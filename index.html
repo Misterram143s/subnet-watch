@@ -1,0 +1,1697 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Subnet Watch - live Bittensor subnet health</title>
+<meta name="description" content="A daily, chain-sourced health snapshot of every Bittensor subnet: emission share, pool price versus the chain's emission price, step lag, volume and age, with anomaly flags." />
+<style>
+:root{--bg:#0a0b10;--panel:#11141c;--line:#212734;--text:#e7ecf5;--dim:#95a0b5;--acc:#8ef0c0;--warn:#ffc46b;--bad:#ff8a8a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(10,11,16,.9);backdrop-filter:blur(8px);z-index:4}
+header .wrap{display:flex;gap:14px;align-items:baseline;padding:14px 20px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:19px;letter-spacing:-.02em}.brand span{color:var(--acc)}
+.meta{color:var(--dim);font-size:13px}
+h1{font-size:34px;line-height:1.12;letter-spacing:-.03em;margin:34px 0 10px}
+.sub{color:var(--dim);max-width:760px;margin:0 0 22px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:18px 0 6px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.stat b{display:block;font-size:21px;letter-spacing:-.02em}.stat span{color:var(--dim);font-size:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin:20px 0}
+.card h2{margin:0 0 6px;font-size:19px}.hint{color:var(--dim);font-size:13.5px;margin:0 0 14px}
+.barrow{display:grid;grid-template-columns:220px 1fr 72px;gap:10px;align-items:center;margin:7px 0;font-size:13.5px}
+.barlabel{color:#cdd6e6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{background:#1a2030;border-radius:6px;height:12px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#4fd1a5,#8ef0c0)}
+.barval{text-align:right;color:var(--dim)}
+.flaggroup{margin:14px 0}
+.flaggroup h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--dim)}
+.flaggroup .count{color:var(--text);background:#1c2331;border-radius:99px;padding:1px 7px;font-size:11px;margin-left:6px}
+.flaggroup ul{margin:0;padding-left:18px;font-size:13.5px;color:#c9d3e4}.flaggroup li{margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{position:sticky;top:56px;background:#0e121a;text-align:left;color:var(--dim);font-weight:500;font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;padding:9px 8px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
+td{padding:8px;border-bottom:1px solid #171d27}
+td.r,th.r{text-align:right}td.sn{color:var(--acc);font-variant-numeric:tabular-nums}
+td.name{max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+td.warn{color:var(--warn)}
+ul.changes{margin:0;padding-left:18px;font-size:13.5px}ul.changes li{margin:5px 0}
+.kind{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--acc);border:1px solid #244a3c;border-radius:99px;padding:1px 7px;margin:0 4px}
+footer{color:var(--dim);font-size:12.5px;padding:10px 20px 60px}
+.honest{border-color:#243043;background:#0d141d}.honest ul{margin:6px 0 0;padding-left:18px;font-size:13.5px;color:#c3ccdc}
+@media(max-width:860px){.stats{grid-template-columns:repeat(2,1fr)}.barrow{grid-template-columns:130px 1fr 62px}th{position:static}}
+</style></head>
+<body>
+<header><div class="wrap"><div class="brand">Subnet<span>Watch</span></div><div class="meta">Bittensor Finney · block 9,804,265 · snapshot 2026-12-26 03:27 UTC</div></div></header>
+<main class="wrap">
+<h1>Every Bittensor subnet, in one health view.</h1>
+<p class="sub">Read straight from the chain's own runtime API - no indexer, no API key, no scraping. Emission share, the price the pool is paying against the price the chain prices emission at, step lag, volume and age, with the anomalies pulled to the top.</p>
+<div class="stats">
+  <div class="stat"><b>145</b><span>subnets</span></div>
+  <div class="stat"><b>139.00</b><span>alpha issued per block</span></div>
+  <div class="stat"><b>165,430,649</b><span>TAO pool volume</span></div>
+  <div class="stat"><b>0</b><span>subnets not stepping</span></div>
+  <div class="stat"><b>138</b><span>with a set identity</span></div>
+</div>
+<section class="card"><h2>Where the issuance goes</h2><p class="hint">Share of alpha issued per block, top 12 subnets. The chain pays each subnet in its own alpha token; this is the issuance split.</p><div class="barrow"><span class="barlabel">SN1 Apex</span>
+      <span class="bar"><i style="width:100.0%"></i></span>
+      <span class="barval">0.72%</span></div><div class="barrow"><span class="barlabel">SN2 DaniLabs</span>
+      <span class="bar"><i style="width:100.0%"></i></span>
+      <span class="barval">0.72%</span></div><div class="barrow"><span class="barlabel">SN3 Teutonic</span>
+      <span class="bar"><i style="width:100.0%"></i></span>
+      <span class="barval">0.72%</span></div><div class="barrow"><span class="barlabel">SN4 Targon</span>
+      <span class="bar"><i style="width:100.0%"></i></span>
+      <span class="barval">0.72%</span></div><div class="barrow"><span class="barlabel">SN5 Hone</span>
+      <span class="bar"><i style="width:100.0%"></i></span>
+      <span class="barval">0.72%</span></div><div class="barrow"><span class="barlabel">SN6 Numinous</span>
+      <span class="bar"><i style="width:100.0%"></i></span>
+      <span class="barval">0.72%</span></div><div class="barrow"><span class="barlabel">SN7 Tensorader</span>
+      <span class="bar"><i style="width:100.0%"></i></span>
+      <span class="barval">0.72%</span></div><div class="barrow"><span class="barlabel">SN8 Vanta</span>
+      <span class="bar"><i style="width:100.0%"></i></span>
+      <span class="barval">0.72%</span></div><div class="barrow"><span class="barlabel">SN9 iota</span>
+      <span class="bar"><i style="width:100.0%"></i></span>
+      <span class="barval">0.72%</span></div><div class="barrow"><span class="barlabel">SN10 Pareton</span>
+      <span class="bar"><i style="width:100.0%"></i></span>
+      <span class="barval">0.72%</span></div><div class="barrow"><span class="barlabel">SN11 TrajectoryRL</span>
+      <span class="bar"><i style="width:100.0%"></i></span>
+      <span class="barval">0.72%</span></div><div class="barrow"><span class="barlabel">SN12 Horde</span>
+      <span class="bar"><i style="width:100.0%"></i></span>
+      <span class="barval">0.72%</span></div></section>
+<section class="card"><h2>Flags</h2><p class="hint">Rules: stalled (more than 3 tempos without a step), starved (under 0.05% emission after a week), idle (emission with zero volume), drift (pool price more than 25% off the emission price), fresh (registered in the last 3 days).</p><div class="flaggroup"><h4>starved <span class="count">2</span></h4><ul><li><b>SN109 armeni</b> emission share 0.000% after 37 days</li><li><b>SN138 glagolitic_dobro</b> emission share 0.000% after 12 days</li></ul></div><div class="flaggroup"><h4>drift <span class="count">3</span></h4><ul><li><b>SN134 Chain Insights</b> pool price is 26% off the emission price</li><li><b>SN140 Honmono</b> pool price is 82% off the emission price</li><li><b>SN141 TensorArx</b> pool price is 32% off the emission price</li></ul></div><div class="flaggroup"><h4>fresh <span class="count">2</span></h4><ul><li><b>SN143 glagolitic_initial_izhe</b> registered 1.9 days ago</li><li><b>SN144 glagolitic_i</b> registered 0.4 days ago</li></ul></div></section>
+<section class="card"><h2>Since the last snapshot</h2><p class="hint">Nothing crossed the change thresholds yet.</p></section>
+<section class="card"><h2>All subnets</h2><p class="hint">Click a column header to sort. Drift and step-lag warnings are highlighted.</p>
+<table id="t"><thead><tr><th>SN</th><th>Name</th><th class="r">Emission share</th><th class="r">alpha/block</th><th class="r">Pool price</th><th class="r">Drift</th><th class="r">Volume</th><th class="r">Tempo</th><th class="r">Step lag</th><th class="r">Age</th></tr></thead><tbody><tr data-netuid="1">
+      <td class="sn">SN1</td>
+      <td class="name">Apex</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0049256694363672615">0.004926</td>
+      <td class="r " data-v="4.793111141321305e-7">0%</td>
+      <td class="r" data-v="873441.419600447">873,441</td>
+      <td class="r" data-v="99">99</td>
+      <td class="r " data-v="0.7171717171717171">0.7</td>
+      <td class="r" data-v="1153.672361111111">1154d</td>
+    </tr><tr data-netuid="2">
+      <td class="sn">SN2</td>
+      <td class="name">DaniLabs</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.002927505200977725">0.002928</td>
+      <td class="r " data-v="-0.0011774291292380168">-0%</td>
+      <td class="r" data-v="749877.769405648">749,878</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.7777777777777778">0.8</td>
+      <td class="r" data-v="981.9729166666667">982d</td>
+    </tr><tr data-netuid="3">
+      <td class="sn">SN3</td>
+      <td class="name">Teutonic</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.02000997115259879">0.020010</td>
+      <td class="r " data-v="0.0006893997547083863">0%</td>
+      <td class="r" data-v="3667439.392418249">3,667,439</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.7805555555555556">0.8</td>
+      <td class="r" data-v="783.1527777777778">783d</td>
+    </tr><tr data-netuid="4">
+      <td class="sn">SN4</td>
+      <td class="name">Targon</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.045613611626464795">0.045614</td>
+      <td class="r " data-v="0.0005623944464541175">0%</td>
+      <td class="r" data-v="2612067.944528399">2,612,068</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.7833333333333333">0.8</td>
+      <td class="r" data-v="1165.6686111111112">1166d</td>
+    </tr><tr data-netuid="5">
+      <td class="sn">SN5</td>
+      <td class="name">Hone</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.011631223721661789">0.011631</td>
+      <td class="r " data-v="0.0031386407227407265">0%</td>
+      <td class="r" data-v="1000636.431776134">1,000,636</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.7861111111111111">0.8</td>
+      <td class="r" data-v="1015.6473611111111">1016d</td>
+    </tr><tr data-netuid="6">
+      <td class="sn">SN6</td>
+      <td class="name">Numinous</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0019298888833124176">0.001930</td>
+      <td class="r " data-v="0.0001408891384055977">0%</td>
+      <td class="r" data-v="725821.172638203">725,821</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.7888888888888889">0.8</td>
+      <td class="r" data-v="914.4883333333333">914d</td>
+    </tr><tr data-netuid="7">
+      <td class="sn">SN7</td>
+      <td class="name">Tensorader</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0023148936308385794">0.002315</td>
+      <td class="r " data-v="-0.013062514475862153">-1%</td>
+      <td class="r" data-v="15064.581583008">15,065</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.425">0.4</td>
+      <td class="r" data-v="32.77027777777778">33d</td>
+    </tr><tr data-netuid="8">
+      <td class="sn">SN8</td>
+      <td class="name">Vanta</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.03761436968189409">0.037614</td>
+      <td class="r " data-v="-0.0010149195528308397">-0%</td>
+      <td class="r" data-v="1653380.117961476">1,653,380</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.7944444444444444">0.8</td>
+      <td class="r" data-v="1156.5279166666667">1157d</td>
+    </tr><tr data-netuid="9">
+      <td class="sn">SN9</td>
+      <td class="name">iota</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.024009941673149914">0.024010</td>
+      <td class="r " data-v="-0.00004843289692313402">-0%</td>
+      <td class="r" data-v="1278529.941708246">1,278,530</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.7972222222222223">0.8</td>
+      <td class="r" data-v="1154.7872222222222">1155d</td>
+    </tr><tr data-netuid="10">
+      <td class="sn">SN10</td>
+      <td class="name">Pareton</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.003353732569973614">0.003354</td>
+      <td class="r " data-v="0.020020800101087755">2%</td>
+      <td class="r" data-v="1107046.861674364">1,107,047</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.8">0.8</td>
+      <td class="r" data-v="963.1413888888889">963d</td>
+    </tr><tr data-netuid="11">
+      <td class="sn">SN11</td>
+      <td class="name">TrajectoryRL</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.009359362871238234">0.009359</td>
+      <td class="r " data-v="0.00381177395242438">0%</td>
+      <td class="r" data-v="1137695.76505792">1,137,696</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.8027777777777778">0.8</td>
+      <td class="r" data-v="956.3468055555555">956d</td>
+    </tr><tr data-netuid="12">
+      <td class="sn">SN12</td>
+      <td class="name">Horde</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0022590109123632575">0.002259</td>
+      <td class="r " data-v="0.05716084049482095">6%</td>
+      <td class="r" data-v="461770.321909592">461,770</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.8055555555555556">0.8</td>
+      <td class="r" data-v="1048.31">1048d</td>
+    </tr><tr data-netuid="13">
+      <td class="sn">SN13</td>
+      <td class="name">Data Universe</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.004016955111317012">0.004017</td>
+      <td class="r " data-v="0.0028070633691263946">0%</td>
+      <td class="r" data-v="988779.806511926">988,780</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.8083333333333333">0.8</td>
+      <td class="r" data-v="1096.753888888889">1097d</td>
+    </tr><tr data-netuid="14">
+      <td class="sn">SN14</td>
+      <td class="name">Cacheon</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.004240823827256886">0.004241</td>
+      <td class="r " data-v="-0.0007295764802235372">-0%</td>
+      <td class="r" data-v="2707581.089905968">2,707,581</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.8111111111111111">0.8</td>
+      <td class="r" data-v="688.3084722222222">688d</td>
+    </tr><tr data-netuid="15">
+      <td class="sn">SN15</td>
+      <td class="name">ORO</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.011901976746214082">0.011902</td>
+      <td class="r " data-v="0.0030491189397254814">0%</td>
+      <td class="r" data-v="656053.260183867">656,053</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.8138888888888889">0.8</td>
+      <td class="r" data-v="338.5233333333333">339d</td>
+    </tr><tr data-netuid="16">
+      <td class="sn">SN16</td>
+      <td class="name">bitads</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.000620670840612884">0.000621</td>
+      <td class="r " data-v="0.031817334929516106">3%</td>
+      <td class="r" data-v="7985.125009543">7,985</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.8277777777777777">0.8</td>
+      <td class="r" data-v="57.13916666666667">57d</td>
+    </tr><tr data-netuid="17">
+      <td class="sn">SN17</td>
+      <td class="name">404—GEN</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.00559509052099356">0.005595</td>
+      <td class="r " data-v="-0.0011957934694096783">-0%</td>
+      <td class="r" data-v="701322.212278082">701,322</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.8194444444444444">0.8</td>
+      <td class="r" data-v="967.1818055555556">967d</td>
+    </tr><tr data-netuid="18">
+      <td class="sn">SN18</td>
+      <td class="name">Zeus</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0024676115428305645">0.002468</td>
+      <td class="r " data-v="-0.015592355758334508">-2%</td>
+      <td class="r" data-v="906314.459921">906,314</td>
+      <td class="r" data-v="1800">1800</td>
+      <td class="r " data-v="0.6955555555555556">0.7</td>
+      <td class="r" data-v="1138.8313888888888">1139d</td>
+    </tr><tr data-netuid="19">
+      <td class="sn">SN19</td>
+      <td class="name">blockmachine</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.006954879243981348">0.006955</td>
+      <td class="r " data-v="-0.0014386600886208134">-0%</td>
+      <td class="r" data-v="1718052.39652842">1,718,052</td>
+      <td class="r" data-v="7200">7200</td>
+      <td class="r " data-v="0.2411111111111111">0.2</td>
+      <td class="r" data-v="1090.0268055555555">1090d</td>
+    </tr><tr data-netuid="20">
+      <td class="sn">SN20</td>
+      <td class="name">Witness</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0014720533770929234">0.001472</td>
+      <td class="r " data-v="1.7806542906839695e-8">0%</td>
+      <td class="r" data-v="297201.751404526">297,202</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.825">0.8</td>
+      <td class="r" data-v="1087.9633333333334">1088d</td>
+    </tr><tr data-netuid="21">
+      <td class="sn">SN21</td>
+      <td class="name">AdTAO</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.002051290886846548">0.002051</td>
+      <td class="r " data-v="-8.245090143965683e-8">-0%</td>
+      <td class="r" data-v="711306.131216429">711,306</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.8305555555555556">0.8</td>
+      <td class="r" data-v="923.2898611111111">923d</td>
+    </tr><tr data-netuid="22">
+      <td class="sn">SN22</td>
+      <td class="name">Desearch</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0027990213470355453">0.002799</td>
+      <td class="r " data-v="-0.00651071706169748">-1%</td>
+      <td class="r" data-v="291768.501215597">291,769</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.8333333333333334">0.8</td>
+      <td class="r" data-v="1082.5781944444445">1083d</td>
+    </tr><tr data-netuid="23">
+      <td class="sn">SN23</td>
+      <td class="name">Trishool</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0035832452719716653">0.003583</td>
+      <td class="r " data-v="0.033156938729245855">3%</td>
+      <td class="r" data-v="724359.889434906">724,360</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.8361111111111111">0.8</td>
+      <td class="r" data-v="1075.1023611111111">1075d</td>
+    </tr><tr data-netuid="24">
+      <td class="sn">SN24</td>
+      <td class="name">ms.computer</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.008708408920709634">0.008708</td>
+      <td class="r " data-v="-0.019939001697088954">-2%</td>
+      <td class="r" data-v="1898152.398568571">1,898,152</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.8388888888888889">0.8</td>
+      <td class="r" data-v="1009.1445833333333">1009d</td>
+    </tr><tr data-netuid="25">
+      <td class="sn">SN25</td>
+      <td class="name">UR</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0027829055410306352">0.002783</td>
+      <td class="r " data-v="-0.00008020392914576124">-0%</td>
+      <td class="r" data-v="835287.810330893">835,288</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.8416666666666667">0.8</td>
+      <td class="r" data-v="945.2033333333334">945d</td>
+    </tr><tr data-netuid="26">
+      <td class="sn">SN26</td>
+      <td class="name">Pocket</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.011759850652961467">0.011760</td>
+      <td class="r " data-v="0.01009780264714677">1%</td>
+      <td class="r" data-v="7521.963520238">7,522</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.5388888888888889">0.5</td>
+      <td class="r" data-v="40.269444444444446">40d</td>
+    </tr><tr data-netuid="27">
+      <td class="sn">SN27</td>
+      <td class="name">Komms</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0016915409642842144">0.001692</td>
+      <td class="r " data-v="0.0006424012406125446">0%</td>
+      <td class="r" data-v="916890.388090567">916,890</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.8472222222222222">0.8</td>
+      <td class="r" data-v="1121.8240277777777">1122d</td>
+    </tr><tr data-netuid="28">
+      <td class="sn">SN28</td>
+      <td class="name">SayGM</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.016114175024679756">0.016114</td>
+      <td class="r " data-v="-0.04136631816217606">-4%</td>
+      <td class="r" data-v="7227122.510969322">7,227,123</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.85">0.8</td>
+      <td class="r" data-v="684.1530555555555">684d</td>
+    </tr><tr data-netuid="29">
+      <td class="sn">SN29</td>
+      <td class="name">hoτfloaτ</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.001644868475088959">0.001645</td>
+      <td class="r " data-v="4.341732551260691e-8">0%</td>
+      <td class="r" data-v="214841.65822913">214,842</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.8527777777777777">0.9</td>
+      <td class="r" data-v="892.2893055555555">892d</td>
+    </tr><tr data-netuid="30">
+      <td class="sn">SN30</td>
+      <td class="name">Endure Network</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.002858247594340772">0.002858</td>
+      <td class="r " data-v="-0.00010092255774329928">-0%</td>
+      <td class="r" data-v="435587.266624014">435,587</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.8555555555555555">0.9</td>
+      <td class="r" data-v="910.2845833333333">910d</td>
+    </tr><tr data-netuid="31">
+      <td class="sn">SN31</td>
+      <td class="name">rec4ll</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0034249078296606996">0.003425</td>
+      <td class="r " data-v="-0.0007895178947889825">-0%</td>
+      <td class="r" data-v="78747.906325408">78,748</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.8583333333333333">0.9</td>
+      <td class="r" data-v="365.3713888888889">365d</td>
+    </tr><tr data-netuid="32">
+      <td class="sn">SN32</td>
+      <td class="name">ItsAI</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0021904463725780934">0.002190</td>
+      <td class="r " data-v="0.004174129000529492">0%</td>
+      <td class="r" data-v="314127.052817328">314,127</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.8611111111111112">0.9</td>
+      <td class="r" data-v="1012.3570833333333">1012d</td>
+    </tr><tr data-netuid="33">
+      <td class="sn">SN33</td>
+      <td class="name">SN33</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.002948569005365491">0.002949</td>
+      <td class="r " data-v="0.00019321851737164053">0%</td>
+      <td class="r" data-v="965285.04518757">965,285</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.8638888888888889">0.9</td>
+      <td class="r" data-v="952.8215277777778">953d</td>
+    </tr><tr data-netuid="34">
+      <td class="sn">SN34</td>
+      <td class="name">Yugos</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.010261940269865301">0.010262</td>
+      <td class="r " data-v="0.000630074403046077">0%</td>
+      <td class="r" data-v="682331.873526512">682,332</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.8666666666666667">0.9</td>
+      <td class="r" data-v="876.4329166666666">876d</td>
+    </tr><tr data-netuid="35">
+      <td class="sn">SN35</td>
+      <td class="name">TTedu</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.018214137979166">0.018214</td>
+      <td class="r " data-v="-0.02403926840042414">-2%</td>
+      <td class="r" data-v="14573.77275285">14,574</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.49722222222222223">0.5</td>
+      <td class="r" data-v="44.27">44d</td>
+    </tr><tr data-netuid="36">
+      <td class="sn">SN36</td>
+      <td class="name">Weir</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.007371650813894834">0.007372</td>
+      <td class="r " data-v="-0.005261386555570735">-1%</td>
+      <td class="r" data-v="13482.107157618">13,482</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.95">0.9</td>
+      <td class="r" data-v="53.2925">53d</td>
+    </tr><tr data-netuid="37">
+      <td class="sn">SN37</td>
+      <td class="name">Aurelius</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0023101820947271966">0.002310</td>
+      <td class="r " data-v="0.0022880479751297145">0%</td>
+      <td class="r" data-v="368728.564218864">368,729</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.875">0.9</td>
+      <td class="r" data-v="915.5680555555556">916d</td>
+    </tr><tr data-netuid="38">
+      <td class="sn">SN38</td>
+      <td class="name">ChronoLLM</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0033583274220035765">0.003358</td>
+      <td class="r " data-v="-0.011713474339200558">-1%</td>
+      <td class="r" data-v="330132.812109694">330,133</td>
+      <td class="r" data-v="1440">1440</td>
+      <td class="r " data-v="0.4173611111111111">0.4</td>
+      <td class="r" data-v="350.0048611111111">350d</td>
+    </tr><tr data-netuid="39">
+      <td class="sn">SN39</td>
+      <td class="name">Kokoah</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.008937229926042815">0.008937</td>
+      <td class="r " data-v="0.005698134046544734">1%</td>
+      <td class="r" data-v="1271014.353184929">1,271,014</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.8805555555555555">0.9</td>
+      <td class="r" data-v="906.1334722222222">906d</td>
+    </tr><tr data-netuid="40">
+      <td class="sn">SN40</td>
+      <td class="name">Ralph</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0011467980803356924">0.001147</td>
+      <td class="r " data-v="-0.00021084949831928768">-0%</td>
+      <td class="r" data-v="85629.927723988">85,630</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.8833333333333333">0.9</td>
+      <td class="r" data-v="193.66736111111112">194d</td>
+    </tr><tr data-netuid="41">
+      <td class="sn">SN41</td>
+      <td class="name">Almanac</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.006443365220492423">0.006443</td>
+      <td class="r " data-v="-0.07122044383811277">-7%</td>
+      <td class="r" data-v="1893292.662941873">1,893,293</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.8861111111111111">0.9</td>
+      <td class="r" data-v="890.2893055555555">890d</td>
+    </tr><tr data-netuid="42">
+      <td class="sn">SN42</td>
+      <td class="name">CADmind</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.002103271822968726">0.002103</td>
+      <td class="r " data-v="-0.000010439468283829356">-0%</td>
+      <td class="r" data-v="409999.103063908">409,999</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.8888888888888888">0.9</td>
+      <td class="r" data-v="859.8158333333333">860d</td>
+    </tr><tr data-netuid="43">
+      <td class="sn">SN43</td>
+      <td class="name">Graphite</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0024323955500461336">0.002432</td>
+      <td class="r " data-v="0.0006806868176585379">0%</td>
+      <td class="r" data-v="203076.353473706">203,076</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.8916666666666667">0.9</td>
+      <td class="r" data-v="888.2893055555555">888d</td>
+    </tr><tr data-netuid="44">
+      <td class="sn">SN44</td>
+      <td class="name">Autonomy</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.024542678141027417">0.024543</td>
+      <td class="r " data-v="-0.002760851314643431">-0%</td>
+      <td class="r" data-v="2593860.444540187">2,593,860</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.8944444444444445">0.9</td>
+      <td class="r" data-v="868.6036111111111">869d</td>
+    </tr><tr data-netuid="45">
+      <td class="sn">SN45</td>
+      <td class="name">AlphaRidge.ai</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0015594828919153255">0.001559</td>
+      <td class="r " data-v="-0.00012867705244890004">-0%</td>
+      <td class="r" data-v="761973.776820302">761,974</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.8972222222222223">0.9</td>
+      <td class="r" data-v="857.09875">857d</td>
+    </tr><tr data-netuid="46">
+      <td class="sn">SN46</td>
+      <td class="name">Instant</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0018083862190074699">0.001808</td>
+      <td class="r " data-v="-0.03709518994202743">-4%</td>
+      <td class="r" data-v="1565929.598296018">1,565,930</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.9">0.9</td>
+      <td class="r" data-v="817.3830555555555">817d</td>
+    </tr><tr data-netuid="47">
+      <td class="sn">SN47</td>
+      <td class="name">Optia</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0020251877541955063">0.002025</td>
+      <td class="r " data-v="-0.10418964763343219">-10%</td>
+      <td class="r" data-v="12446.658323353">12,447</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.5333333333333333">0.5</td>
+      <td class="r" data-v="42.27013888888889">42d</td>
+    </tr><tr data-netuid="48">
+      <td class="sn">SN48</td>
+      <td class="name">Quantum Compute</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.007583038096784413">0.007583</td>
+      <td class="r " data-v="0.012105357416115625">1%</td>
+      <td class="r" data-v="753724.365196737">753,724</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.9055555555555556">0.9</td>
+      <td class="r" data-v="826.0538888888889">826d</td>
+    </tr><tr data-netuid="49">
+      <td class="sn">SN49</td>
+      <td class="name">Nepher Robotics</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.001136293076914578">0.001136</td>
+      <td class="r " data-v="-2.8604150870137346e-7">-0%</td>
+      <td class="r" data-v="244581.922669594">244,582</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.9083333333333333">0.9</td>
+      <td class="r" data-v="419.59819444444446">420d</td>
+    </tr><tr data-netuid="50">
+      <td class="sn">SN50</td>
+      <td class="name">Synth</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.004065277034543945">0.004065</td>
+      <td class="r " data-v="-0.0029449330519475403">-0%</td>
+      <td class="r" data-v="1475518.953581682">1,475,519</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.9111111111111111">0.9</td>
+      <td class="r" data-v="700.1473611111111">700d</td>
+    </tr><tr data-netuid="51">
+      <td class="sn">SN51</td>
+      <td class="name">lium.io</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.11900512746179202">0.119005</td>
+      <td class="r " data-v="0.04642793177787041">5%</td>
+      <td class="r" data-v="3219378.136463344">3,219,378</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.9138888888888889">0.9</td>
+      <td class="r" data-v="810.8415277777777">811d</td>
+    </tr><tr data-netuid="52">
+      <td class="sn">SN52</td>
+      <td class="name">Dojo</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.005678356674811529">0.005678</td>
+      <td class="r " data-v="0.01855138087492758">2%</td>
+      <td class="r" data-v="772624.874943184">772,625</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.9166666666666666">0.9</td>
+      <td class="r" data-v="807.5611111111111">808d</td>
+    </tr><tr data-netuid="53">
+      <td class="sn">SN53</td>
+      <td class="name">engy</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.03225848224681972">0.032258</td>
+      <td class="r " data-v="-0.0000023077054577269607">-0%</td>
+      <td class="r" data-v="2611802.926005771">2,611,803</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.9194444444444444">0.9</td>
+      <td class="r" data-v="777.8327777777778">778d</td>
+    </tr><tr data-netuid="54">
+      <td class="sn">SN54</td>
+      <td class="name">Yanez</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0032603682491827413">0.003260</td>
+      <td class="r " data-v="-0.002880736245729265">-0%</td>
+      <td class="r" data-v="1047152.134203797">1,047,152</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.9222222222222223">0.9</td>
+      <td class="r" data-v="703.0161111111111">703d</td>
+    </tr><tr data-netuid="55">
+      <td class="sn">SN55</td>
+      <td class="name">NIOME</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.001279542737298997">0.001280</td>
+      <td class="r " data-v="3.830950978667147e-8">0%</td>
+      <td class="r" data-v="644640.738052962">644,641</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.925">0.9</td>
+      <td class="r" data-v="708.4554166666667">708d</td>
+    </tr><tr data-netuid="56">
+      <td class="sn">SN56</td>
+      <td class="name">Gradients</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.014467959189028969">0.014468</td>
+      <td class="r " data-v="-0.002049166154042048">-0%</td>
+      <td class="r" data-v="2901135.242480259">2,901,135</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.9277777777777778">0.9</td>
+      <td class="r" data-v="762.6858333333333">763d</td>
+    </tr><tr data-netuid="57">
+      <td class="sn">SN57</td>
+      <td class="name">Roa</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.00469989362902495">0.004700</td>
+      <td class="r " data-v="-0.007345885678384456">-1%</td>
+      <td class="r" data-v="1570.705257697">1,571</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.5638888888888889">0.6</td>
+      <td class="r" data-v="34.27027777777778">34d</td>
+    </tr><tr data-netuid="58">
+      <td class="sn">SN58</td>
+      <td class="name">Attune</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.009499299701960789">0.009499</td>
+      <td class="r " data-v="0.014709694806112505">1%</td>
+      <td class="r" data-v="64401.760742548">64,402</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.5166666666666667">0.5</td>
+      <td class="r" data-v="179.61777777777777">180d</td>
+    </tr><tr data-netuid="59">
+      <td class="sn">SN59</td>
+      <td class="name">agent-arena</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0030514466618615276">0.003051</td>
+      <td class="r " data-v="0.013776913553511516">1%</td>
+      <td class="r" data-v="11861.531839652">11,862</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.3138888888888889">0.3</td>
+      <td class="r" data-v="120.2075">120d</td>
+    </tr><tr data-netuid="60">
+      <td class="sn">SN60</td>
+      <td class="name">Bitsec.ai</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0021163445268583838">0.002116</td>
+      <td class="r " data-v="0.025503645980099465">3%</td>
+      <td class="r" data-v="1036166.848140114">1,036,167</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.9388888888888889">0.9</td>
+      <td class="r" data-v="695.4545833333333">695d</td>
+    </tr><tr data-netuid="61">
+      <td class="sn">SN61</td>
+      <td class="name">RedTeam</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.004095243508419448">0.004095</td>
+      <td class="r " data-v="0.0032342678663825897">0%</td>
+      <td class="r" data-v="1053720.800162657">1,053,721</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.9416666666666667">0.9</td>
+      <td class="r" data-v="742.5401388888889">743d</td>
+    </tr><tr data-netuid="62">
+      <td class="sn">SN62</td>
+      <td class="name">Ridges</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.005991991357107904">0.005992</td>
+      <td class="r " data-v="-0.0003576702664573883">-0%</td>
+      <td class="r" data-v="4437141.770323149">4,437,142</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.9444444444444444">0.9</td>
+      <td class="r" data-v="740.2833333333333">740d</td>
+    </tr><tr data-netuid="63">
+      <td class="sn">SN63</td>
+      <td class="name">Enigma</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0032501990747964746">0.003250</td>
+      <td class="r " data-v="-1.921699932516674e-8">-0%</td>
+      <td class="r" data-v="1281624.181212381">1,281,624</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.9472222222222222">0.9</td>
+      <td class="r" data-v="683.1509722222222">683d</td>
+    </tr><tr data-netuid="64">
+      <td class="sn">SN64</td>
+      <td class="name">Chutes</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.05683388906858735">0.056834</td>
+      <td class="r " data-v="0.0036806006795142565">0%</td>
+      <td class="r" data-v="5282714.712692873">5,282,715</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.95">0.9</td>
+      <td class="r" data-v="732.3569444444445">732d</td>
+    </tr><tr data-netuid="65">
+      <td class="sn">SN65</td>
+      <td class="name">True Performance Network</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0014074872963602486">0.001407</td>
+      <td class="r " data-v="0.0020664079083585474">0%</td>
+      <td class="r" data-v="382426.952832821">382,427</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.9527777777777777">1.0</td>
+      <td class="r" data-v="674.0905555555555">674d</td>
+    </tr><tr data-netuid="66">
+      <td class="sn">SN66</td>
+      <td class="name">Arbos</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.005765315763112553">0.005765</td>
+      <td class="r " data-v="0.013352738399650343">1%</td>
+      <td class="r" data-v="1575216.872869838">1,575,217</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.9555555555555556">1.0</td>
+      <td class="r" data-v="673.0905555555555">673d</td>
+    </tr><tr data-netuid="67">
+      <td class="sn">SN67</td>
+      <td class="name">Harnyx</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.002209080688308629">0.002209</td>
+      <td class="r " data-v="-0.0058727800521427564">-1%</td>
+      <td class="r" data-v="76447.23760744">76,447</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.9583333333333334">1.0</td>
+      <td class="r" data-v="356.5734722222222">357d</td>
+    </tr><tr data-netuid="68">
+      <td class="sn">SN68</td>
+      <td class="name">NOVA</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.013693944388182663">0.013694</td>
+      <td class="r " data-v="-0.02883730551786179">-3%</td>
+      <td class="r" data-v="1778180.908667949">1,778,181</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.9611111111111111">1.0</td>
+      <td class="r" data-v="671.0905555555555">671d</td>
+    </tr><tr data-netuid="69">
+      <td class="sn">SN69</td>
+      <td class="name">Herald</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0039162461671623135">0.003916</td>
+      <td class="r " data-v="-0.0005280628642374552">-0%</td>
+      <td class="r" data-v="83891.748239417">83,892</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.9638888888888889">1.0</td>
+      <td class="r" data-v="231.40041666666667">231d</td>
+    </tr><tr data-netuid="70">
+      <td class="sn">SN70</td>
+      <td class="name">Fugal</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0020760131380568054">0.002076</td>
+      <td class="r " data-v="-0.0332280080811852">-3%</td>
+      <td class="r" data-v="16745.344906881">16,745</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.3111111111111111">0.3</td>
+      <td class="r" data-v="61.10583333333334">61d</td>
+    </tr><tr data-netuid="71">
+      <td class="sn">SN71</td>
+      <td class="name">Leadpoet</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0016043005900435103">0.001604</td>
+      <td class="r " data-v="-0.0021540625154674586">-0%</td>
+      <td class="r" data-v="1528467.228110824">1,528,467</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.9694444444444444">1.0</td>
+      <td class="r" data-v="660.5315277777778">661d</td>
+    </tr><tr data-netuid="72">
+      <td class="sn">SN72</td>
+      <td class="name">coldev</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0015984617876445518">0.001598</td>
+      <td class="r " data-v="0.0012695878618971257">0%</td>
+      <td class="r" data-v="280056.127164767">280,056</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.9722222222222222">1.0</td>
+      <td class="r" data-v="658.3247222222222">658d</td>
+    </tr><tr data-netuid="73">
+      <td class="sn">SN73</td>
+      <td class="name">Elenost</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0016694385404227591">0.001669</td>
+      <td class="r " data-v="0.00006805501903062172">0%</td>
+      <td class="r" data-v="591572.022303292">591,572</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.975">1.0</td>
+      <td class="r" data-v="645.0302777777778">645d</td>
+    </tr><tr data-netuid="74">
+      <td class="sn">SN74</td>
+      <td class="name">Gittensor</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.005784419778675397">0.005784</td>
+      <td class="r " data-v="0.001315805519423785">0%</td>
+      <td class="r" data-v="502228.144169471">502,228</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.9777777777777777">1.0</td>
+      <td class="r" data-v="655.2861111111112">655d</td>
+    </tr><tr data-netuid="75">
+      <td class="sn">SN75</td>
+      <td class="name">Hippius</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.01565985761905916">0.015660</td>
+      <td class="r " data-v="-0.008330855697282313">-1%</td>
+      <td class="r" data-v="1786255.353390884">1,786,255</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.9805555555555555">1.0</td>
+      <td class="r" data-v="652.9819444444445">653d</td>
+    </tr><tr data-netuid="76">
+      <td class="sn">SN76</td>
+      <td class="name">Ormas</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.002179184983952283">0.002179</td>
+      <td class="r " data-v="-0.00935421690167737">-1%</td>
+      <td class="r" data-v="20865.618919927">20,866</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.6027777777777777">0.6</td>
+      <td class="r" data-v="111.16958333333334">111d</td>
+    </tr><tr data-netuid="77">
+      <td class="sn">SN77</td>
+      <td class="name">Liquidity</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.003537517596498658">0.003538</td>
+      <td class="r " data-v="0.004452307442823766">0%</td>
+      <td class="r" data-v="416311.120710805">416,311</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.9861111111111112">1.0</td>
+      <td class="r" data-v="649.4173611111111">649d</td>
+    </tr><tr data-netuid="78">
+      <td class="sn">SN78</td>
+      <td class="name">Sentinel</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.003069064751948585">0.003069</td>
+      <td class="r " data-v="0.0034969659489825222">0%</td>
+      <td class="r" data-v="3032.65796908">3,033</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.6083333333333333">0.6</td>
+      <td class="r" data-v="46.26958333333334">46d</td>
+    </tr><tr data-netuid="79">
+      <td class="sn">SN79</td>
+      <td class="name">MVTRX</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.002704351181948093">0.002704</td>
+      <td class="r " data-v="-0.00003814859399986492">-0%</td>
+      <td class="r" data-v="508633.188844977">508,633</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.9916666666666667">1.0</td>
+      <td class="r" data-v="643.0969444444445">643d</td>
+    </tr><tr data-netuid="80">
+      <td class="sn">SN80</td>
+      <td class="name">OpenRoboto</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.01052383818989297">0.010524</td>
+      <td class="r " data-v="-0.007257115266193992">-1%</td>
+      <td class="r" data-v="509113.418774251">509,113</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.9944444444444445">1.0</td>
+      <td class="r" data-v="368.3979166666667">368d</td>
+    </tr><tr data-netuid="81">
+      <td class="sn">SN81</td>
+      <td class="name">Reliquary</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0047970352899205405">0.004797</td>
+      <td class="r " data-v="-0.0025148958467261506">-0%</td>
+      <td class="r" data-v="999990.184206825">999,990</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.9972222222222222">1.0</td>
+      <td class="r" data-v="639.0566666666666">639d</td>
+    </tr><tr data-netuid="82">
+      <td class="sn">SN82</td>
+      <td class="name">Noah</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.009422131077154365">0.009422</td>
+      <td class="r " data-v="0.017538335636519076">2%</td>
+      <td class="r" data-v="27720.85374313">27,721</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.019444444444444445">0.0</td>
+      <td class="r" data-v="90.13958333333333">90d</td>
+    </tr><tr data-netuid="83">
+      <td class="sn">SN83</td>
+      <td class="name">CliqueAI</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.005455820401614928">0.005456</td>
+      <td class="r " data-v="0.00384397073970999">0%</td>
+      <td class="r" data-v="159289.603377287">159,290</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.002777777777777778">0.0</td>
+      <td class="r" data-v="635.1493055555555">635d</td>
+    </tr><tr data-netuid="84">
+      <td class="sn">SN84</td>
+      <td class="name">Soren</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.011927891762051926">0.011928</td>
+      <td class="r " data-v="-0.0079530818016752">-1%</td>
+      <td class="r" data-v="5435.611840937">5,436</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.6277777777777778">0.6</td>
+      <td class="r" data-v="35.76972222222222">36d</td>
+    </tr><tr data-netuid="85">
+      <td class="sn">SN85</td>
+      <td class="name">Vidaio</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0027436101064860496">0.002744</td>
+      <td class="r " data-v="-0.0013215451572070602">-0%</td>
+      <td class="r" data-v="1635283.851161838">1,635,284</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.008333333333333333">0.0</td>
+      <td class="r" data-v="631.3172222222222">631d</td>
+    </tr><tr data-netuid="86">
+      <td class="sn">SN86</td>
+      <td class="name">RacksDock</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.003808130396805604">0.003808</td>
+      <td class="r " data-v="-0.007298021940495003">-1%</td>
+      <td class="r" data-v="19135.516606622">19,136</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.6444444444444445">0.6</td>
+      <td class="r" data-v="71.52027777777778">72d</td>
+    </tr><tr data-netuid="87">
+      <td class="sn">SN87</td>
+      <td class="name">Provenonce</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.002558873327265077">0.002559</td>
+      <td class="r " data-v="0.0013326093559471452">0%</td>
+      <td class="r" data-v="149438.309933517">149,438</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.013888888888888888">0.0</td>
+      <td class="r" data-v="360.4916666666667">360d</td>
+    </tr><tr data-netuid="88">
+      <td class="sn">SN88</td>
+      <td class="name">Investing</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.002116850726316046">0.002117</td>
+      <td class="r " data-v="-0.000700729152285029">-0%</td>
+      <td class="r" data-v="750704.123085483">750,704</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.016666666666666666">0.0</td>
+      <td class="r" data-v="625.6194444444444">626d</td>
+    </tr><tr data-netuid="89">
+      <td class="sn">SN89</td>
+      <td class="name">InfiniteQuant</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0025442628151743137">0.002544</td>
+      <td class="r " data-v="-0.0010262064103506718">-0%</td>
+      <td class="r" data-v="200933.565348055">200,934</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.016666666666666666">0.0</td>
+      <td class="r" data-v="623.73625">624d</td>
+    </tr><tr data-netuid="90">
+      <td class="sn">SN90</td>
+      <td class="name">KubeTEE</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.008591605230897232">0.008592</td>
+      <td class="r " data-v="-0.0023456490373460204">-0%</td>
+      <td class="r" data-v="168349.730459423">168,350</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.5694444444444444">0.6</td>
+      <td class="r" data-v="164.66597222222222">165d</td>
+    </tr><tr data-netuid="91">
+      <td class="sn">SN91</td>
+      <td class="name">cascade</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.002451148452653197">0.002451</td>
+      <td class="r " data-v="-0.004109580293482407">-0%</td>
+      <td class="r" data-v="229117.016509053">229,117</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.025">0.0</td>
+      <td class="r" data-v="301.475">301d</td>
+    </tr><tr data-netuid="92">
+      <td class="sn">SN92</td>
+      <td class="name">REAX</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.01696975149807342">0.016970</td>
+      <td class="r " data-v="-0.019982038797582535">-2%</td>
+      <td class="r" data-v="334323.756895277">334,324</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.9361111111111111">0.9</td>
+      <td class="r" data-v="77.28416666666666">77d</td>
+    </tr><tr data-netuid="93">
+      <td class="sn">SN93</td>
+      <td class="name">Bitcast</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.012782777464514596">0.012783</td>
+      <td class="r " data-v="0.005710457204831876">1%</td>
+      <td class="r" data-v="1296070.132437131">1,296,070</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.030555555555555555">0.0</td>
+      <td class="r" data-v="615.7755555555556">616d</td>
+    </tr><tr data-netuid="94">
+      <td class="sn">SN94</td>
+      <td class="name">Cathedral</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.003469363444738733">0.003469</td>
+      <td class="r " data-v="-0.010162129162715972">-1%</td>
+      <td class="r" data-v="176553.287957188">176,553</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.03333333333333333">0.0</td>
+      <td class="r" data-v="394.6566666666667">395d</td>
+    </tr><tr data-netuid="95">
+      <td class="sn">SN95</td>
+      <td class="name">Actual</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.00784320739462991">0.007843</td>
+      <td class="r " data-v="0.026184962060237682">3%</td>
+      <td class="r" data-v="807671.277415313">807,671</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.03611111111111111">0.0</td>
+      <td class="r" data-v="611.1931944444444">611d</td>
+    </tr><tr data-netuid="96">
+      <td class="sn">SN96</td>
+      <td class="name">Verathos</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0014090558044137272">0.001409</td>
+      <td class="r " data-v="-0.0027660918483429775">-0%</td>
+      <td class="r" data-v="108866.901694614">108,867</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.03888888888888889">0.0</td>
+      <td class="r" data-v="293.24902777777777">293d</td>
+    </tr><tr data-netuid="97">
+      <td class="sn">SN97</td>
+      <td class="name">Ingot</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.00999155820504989">0.009992</td>
+      <td class="r " data-v="-0.012525756293180534">-1%</td>
+      <td class="r" data-v="591781.691849387">591,782</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.041666666666666664">0.0</td>
+      <td class="r" data-v="287.3354166666667">287d</td>
+    </tr><tr data-netuid="98">
+      <td class="sn">SN98</td>
+      <td class="name">NeverPlayAlone</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0013141361579026235">0.001314</td>
+      <td class="r " data-v="-3.1770318154045185e-8">-0%</td>
+      <td class="r" data-v="217183.165565815">217,183</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.044444444444444446">0.0</td>
+      <td class="r" data-v="605.3156944444445">605d</td>
+    </tr><tr data-netuid="99">
+      <td class="sn">SN99</td>
+      <td class="name">Axonry</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.008971232500423662">0.008971</td>
+      <td class="r " data-v="-0.011776254301852584">-1%</td>
+      <td class="r" data-v="79687.270173776">79,687</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.06666666666666667">0.1</td>
+      <td class="r" data-v="49.58958333333333">50d</td>
+    </tr><tr data-netuid="100">
+      <td class="sn">SN100</td>
+      <td class="name">Cortex</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0019079929383768951">0.001908</td>
+      <td class="r " data-v="-0.004855608119381349">-0%</td>
+      <td class="r" data-v="430356.448145366">430,356</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.05">0.1</td>
+      <td class="r" data-v="432.05791666666664">432d</td>
+    </tr><tr data-netuid="101">
+      <td class="sn">SN101</td>
+      <td class="name">Tag101</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0028067902601277266">0.002807</td>
+      <td class="r " data-v="-0.0017836645109089444">-0%</td>
+      <td class="r" data-v="169698.826492145">169,699</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.05277777777777778">0.1</td>
+      <td class="r" data-v="600.4048611111111">600d</td>
+    </tr><tr data-netuid="102">
+      <td class="sn">SN102</td>
+      <td class="name">ConnitoAI</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.00215243043082901">0.002152</td>
+      <td class="r " data-v="0.0006719020539125431">0%</td>
+      <td class="r" data-v="283648.857526262">283,649</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.05555555555555555">0.1</td>
+      <td class="r" data-v="272.68055555555554">273d</td>
+    </tr><tr data-netuid="103">
+      <td class="sn">SN103</td>
+      <td class="name">Terza Inference</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.001163874307262672">0.001164</td>
+      <td class="r " data-v="-0.002730562331841213">-0%</td>
+      <td class="r" data-v="25066.78627246">25,067</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.05">0.1</td>
+      <td class="r" data-v="67.03833333333333">67d</td>
+    </tr><tr data-netuid="104">
+      <td class="sn">SN104</td>
+      <td class="name">TAOstatus</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.003912083279567993">0.003912</td>
+      <td class="r " data-v="-0.0014150803411754342">-0%</td>
+      <td class="r" data-v="83135.879574964">83,136</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.06111111111111111">0.1</td>
+      <td class="r" data-v="593.8534722222222">594d</td>
+    </tr><tr data-netuid="105">
+      <td class="sn">SN105</td>
+      <td class="name">Beam</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.002771965464645961">0.002772</td>
+      <td class="r " data-v="0.005380439311722718">1%</td>
+      <td class="r" data-v="671390.673782124">671,391</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.06388888888888888">0.1</td>
+      <td class="r" data-v="411.50916666666666">412d</td>
+    </tr><tr data-netuid="106">
+      <td class="sn">SN106</td>
+      <td class="name">Nodexo</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0015497862258360745">0.001550</td>
+      <td class="r " data-v="0.001470871647160532">0%</td>
+      <td class="r" data-v="387211.848268298">387,212</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.06666666666666667">0.1</td>
+      <td class="r" data-v="589.6923611111112">590d</td>
+    </tr><tr data-netuid="107">
+      <td class="sn">SN107</td>
+      <td class="name">Minos</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.01891047704523497">0.018910</td>
+      <td class="r " data-v="-0.002368212566549288">-0%</td>
+      <td class="r" data-v="716441.981056331">716,442</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.06944444444444445">0.1</td>
+      <td class="r" data-v="325.92847222222224">326d</td>
+    </tr><tr data-netuid="108">
+      <td class="sn">SN108</td>
+      <td class="name">ChipForge</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0015487078267590103">0.001549</td>
+      <td class="r " data-v="-0.023887622737458147">-2%</td>
+      <td class="r" data-v="28585.074733855">28,585</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.3333333333333333">0.3</td>
+      <td class="r" data-v="96.25166666666667">96d</td>
+    </tr><tr data-netuid="110">
+      <td class="sn">SN110</td>
+      <td class="name">Green Compute</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.021078428315576974">0.021078</td>
+      <td class="r " data-v="0.007070530848445111">1%</td>
+      <td class="r" data-v="788298.469138456">788,298</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.07777777777777778">0.1</td>
+      <td class="r" data-v="583.08375">583d</td>
+    </tr><tr data-netuid="111">
+      <td class="sn">SN111</td>
+      <td class="name">Claims</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0029459440016126695">0.002946</td>
+      <td class="r " data-v="-0.002332528187969918">-0%</td>
+      <td class="r" data-v="223935.492916341">223,935</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.08055555555555556">0.1</td>
+      <td class="r" data-v="581.7643055555556">582d</td>
+    </tr><tr data-netuid="112">
+      <td class="sn">SN112</td>
+      <td class="name">THOR</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.008916597847176353">0.008917</td>
+      <td class="r " data-v="0.010227927882183963">1%</td>
+      <td class="r" data-v="275114.768015366">275,115</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.08333333333333333">0.1</td>
+      <td class="r" data-v="579.3393055555556">579d</td>
+    </tr><tr data-netuid="113">
+      <td class="sn">SN113</td>
+      <td class="name">Elo</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.010964492066321403">0.010964</td>
+      <td class="r " data-v="-0.001086900500825716">-0%</td>
+      <td class="r" data-v="17981.453813886">17,981</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.7111111111111111">0.7</td>
+      <td class="r" data-v="38.76986111111111">39d</td>
+    </tr><tr data-netuid="114">
+      <td class="sn">SN114</td>
+      <td class="name">bitts.io</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.017634829862382947">0.017635</td>
+      <td class="r " data-v="0.01155619351495063">1%</td>
+      <td class="r" data-v="422710.355142018">422,710</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.08888888888888889">0.1</td>
+      <td class="r" data-v="346.1144444444444">346d</td>
+    </tr><tr data-netuid="115">
+      <td class="sn">SN115</td>
+      <td class="name">MoirAI</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0015983616088483983">0.001598</td>
+      <td class="r " data-v="1.2195146248394906e-7">0%</td>
+      <td class="r" data-v="173645.65466294">173,646</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.09166666666666666">0.1</td>
+      <td class="r" data-v="572.3097222222223">572d</td>
+    </tr><tr data-netuid="116">
+      <td class="sn">SN116</td>
+      <td class="name">Carbon</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.011793007909379823">0.011793</td>
+      <td class="r " data-v="-0.004370394238921604">-0%</td>
+      <td class="r" data-v="126391.493909477">126,391</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.30277777777777776">0.3</td>
+      <td class="r" data-v="82.44902777777777">82d</td>
+    </tr><tr data-netuid="117">
+      <td class="sn">SN117</td>
+      <td class="name">everyframe.studio</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.003170142278817808">0.003170</td>
+      <td class="r " data-v="-0.03266091928587045">-3%</td>
+      <td class="r" data-v="361976.833471725">361,977</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.09722222222222222">0.1</td>
+      <td class="r" data-v="568.5286111111111">569d</td>
+    </tr><tr data-netuid="118">
+      <td class="sn">SN118</td>
+      <td class="name">HeyDitto</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.002317527352735786">0.002318</td>
+      <td class="r " data-v="0.0017819232455293932">0%</td>
+      <td class="r" data-v="845647.195852479">845,647</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.1">0.1</td>
+      <td class="r" data-v="566.5931944444444">567d</td>
+    </tr><tr data-netuid="119">
+      <td class="sn">SN119</td>
+      <td class="name">CapabilityForge Next</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0015819013323412291">0.001582</td>
+      <td class="r " data-v="-0.00009912041163795404">-0%</td>
+      <td class="r" data-v="81166.804608539">81,167</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.10277777777777777">0.1</td>
+      <td class="r" data-v="564.3895833333333">564d</td>
+    </tr><tr data-netuid="120">
+      <td class="sn">SN120</td>
+      <td class="name">Affine</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.03937475206818103">0.039375</td>
+      <td class="r " data-v="-0.017541340989244758">-2%</td>
+      <td class="r" data-v="1724951.212166384">1,724,951</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.10555555555555556">0.1</td>
+      <td class="r" data-v="563.1834722222222">563d</td>
+    </tr><tr data-netuid="121">
+      <td class="sn">SN121</td>
+      <td class="name">sundae_bar</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.002840722689429797">0.002841</td>
+      <td class="r " data-v="-0.0002816193094287156">-0%</td>
+      <td class="r" data-v="559270.435739522">559,270</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.10833333333333334">0.1</td>
+      <td class="r" data-v="560.7968055555556">561d</td>
+    </tr><tr data-netuid="122">
+      <td class="sn">SN122</td>
+      <td class="name">CookingTAO</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0021265902824768273">0.002127</td>
+      <td class="r " data-v="-0.0005857633454449118">-0%</td>
+      <td class="r" data-v="62175.128723971">62,175</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.1111111111111111">0.1</td>
+      <td class="r" data-v="217.52541666666667">218d</td>
+    </tr><tr data-netuid="123">
+      <td class="sn">SN123</td>
+      <td class="name">MANTIS</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0014001231117105799">0.001400</td>
+      <td class="r " data-v="0.00034300960965727434">0%</td>
+      <td class="r" data-v="567208.352404987">567,208</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.11388888888888889">0.1</td>
+      <td class="r" data-v="556.9354166666667">557d</td>
+    </tr><tr data-netuid="124">
+      <td class="sn">SN124</td>
+      <td class="name">Swarm</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.006683858489907193">0.006684</td>
+      <td class="r " data-v="0.0007323316178360351">0%</td>
+      <td class="r" data-v="351197.207415727">351,197</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.11666666666666667">0.1</td>
+      <td class="r" data-v="554.2793055555555">554d</td>
+    </tr><tr data-netuid="125">
+      <td class="sn">SN125</td>
+      <td class="name">Refinery</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0016198810760284113">0.001620</td>
+      <td class="r " data-v="3.5207630588729444e-8">0%</td>
+      <td class="r" data-v="250649.649721496">250,650</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.11944444444444445">0.1</td>
+      <td class="r" data-v="551.3690277777778">551d</td>
+    </tr><tr data-netuid="126">
+      <td class="sn">SN126</td>
+      <td class="name">Attelier</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.002804055733047959">0.002804</td>
+      <td class="r " data-v="-0.0005406154203275726">-0%</td>
+      <td class="r" data-v="76108.918367219">76,109</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.12222222222222222">0.1</td>
+      <td class="r" data-v="316.45722222222224">316d</td>
+    </tr><tr data-netuid="127">
+      <td class="sn">SN127</td>
+      <td class="name">Zils</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0019338646839221255">0.001934</td>
+      <td class="r " data-v="-0.0013209807323106837">-0%</td>
+      <td class="r" data-v="664137.875518131">664,138</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.125">0.1</td>
+      <td class="r" data-v="549.365">549d</td>
+    </tr><tr data-netuid="128">
+      <td class="sn">SN128</td>
+      <td class="name">ByteLeap</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0025646063857791774">0.002565</td>
+      <td class="r " data-v="-0.00001728954991597753">-0%</td>
+      <td class="r" data-v="99581.784488758">99,582</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.12777777777777777">0.1</td>
+      <td class="r" data-v="548.3648611111112">548d</td>
+    </tr><tr data-netuid="129">
+      <td class="sn">SN129</td>
+      <td class="name">Microtensor</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.004248559917771893">0.004249</td>
+      <td class="r " data-v="-0.01993166042986383">-2%</td>
+      <td class="r" data-v="11145.715242917">11,146</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.1527777777777778">0.2</td>
+      <td class="r" data-v="29.989722222222223">30d</td>
+    </tr><tr data-netuid="130">
+      <td class="sn">SN130</td>
+      <td class="name">Atlas</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.010306352074966387">0.010306</td>
+      <td class="r " data-v="-0.012576741399440872">-1%</td>
+      <td class="r" data-v="3411.136501166">3,411</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.4888888888888889">0.5</td>
+      <td class="r" data-v="27.95638888888889">28d</td>
+    </tr><tr data-netuid="131">
+      <td class="sn">SN131</td>
+      <td class="name">Unidroid</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.008608747075257115">0.008609</td>
+      <td class="r " data-v="-0.012720513084289897">-1%</td>
+      <td class="r" data-v="4081.810514466">4,082</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.9833333333333333">1.0</td>
+      <td class="r" data-v="25.63111111111111">26d</td>
+    </tr><tr data-netuid="132">
+      <td class="sn">SN132</td>
+      <td class="name">kitani</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.0037074002370308325">0.003707</td>
+      <td class="r " data-v="-0.06254332984702038">-6%</td>
+      <td class="r" data-v="31079.51159651">31,080</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.49444444444444446">0.5</td>
+      <td class="r" data-v="23.656388888888888">24d</td>
+    </tr><tr data-netuid="133">
+      <td class="sn">SN133</td>
+      <td class="name">signet</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.003133293580251334">0.003133</td>
+      <td class="r " data-v="-0.036654006692311336">-4%</td>
+      <td class="r" data-v="8886.812527431">8,887</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.11666666666666667">0.1</td>
+      <td class="r" data-v="21.687361111111112">22d</td>
+    </tr><tr data-netuid="134">
+      <td class="sn">SN134</td>
+      <td class="name">Chain Insights</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.005306446960662186">0.005306</td>
+      <td class="r warn" data-v="0.2647685193341238">26%</td>
+      <td class="r" data-v="1298.438595028">1,298</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.4777777777777778">0.5</td>
+      <td class="r" data-v="20.035416666666666">20d</td>
+    </tr><tr data-netuid="135">
+      <td class="sn">SN135</td>
+      <td class="name">Layer 1</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.029802884482826312">0.029803</td>
+      <td class="r " data-v="-0.009038972041902182">-1%</td>
+      <td class="r" data-v="7663.481937542">7,663</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.25833333333333336">0.3</td>
+      <td class="r" data-v="18.194166666666668">18d</td>
+    </tr><tr data-netuid="136">
+      <td class="sn">SN136</td>
+      <td class="name">Livedreams</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.008490894790854301">0.008491</td>
+      <td class="r " data-v="-0.019085556500256895">-2%</td>
+      <td class="r" data-v="4751.631235986">4,752</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.4222222222222222">0.4</td>
+      <td class="r" data-v="16.452222222222222">16d</td>
+    </tr><tr data-netuid="137">
+      <td class="sn">SN137</td>
+      <td class="name">Prexon AI</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.004415466752187871">0.004415</td>
+      <td class="r " data-v="-0.07122176640529576">-7%</td>
+      <td class="r" data-v="8314.004380591">8,314</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.46944444444444444">0.5</td>
+      <td class="r" data-v="14.004444444444445">14d</td>
+    </tr><tr data-netuid="139">
+      <td class="sn">SN139</td>
+      <td class="name">Tisney</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.004470782274017048">0.004471</td>
+      <td class="r " data-v="-0.2118166906886111">-21%</td>
+      <td class="r" data-v="1317.110771105">1,317</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.3">0.3</td>
+      <td class="r" data-v="10.545833333333333">11d</td>
+    </tr><tr data-netuid="140">
+      <td class="sn">SN140</td>
+      <td class="name">Honmono</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.023261168357222837">0.023261</td>
+      <td class="r warn" data-v="0.8162417186138173">82%</td>
+      <td class="r" data-v="2668.473718543">2,668</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.37222222222222223">0.4</td>
+      <td class="r" data-v="7.9991666666666665">8d</td>
+    </tr><tr data-netuid="141">
+      <td class="sn">SN141</td>
+      <td class="name">TensorArx</td>
+      <td class="r" data-v="0.007194244604316547">0.72%</td>
+      <td class="r" data-v="1">1.000</td>
+      <td class="r" data-v="0.023786096414925684">0.023786</td>
+      <td class="r warn" data-v="0.315424144691518">32%</td>
+      <td class="r" data-v="1102.359454489">1,102</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.5055555555555555">0.5</td>
+      <td class="r" data-v="6.3556944444444445">6d</td>
+    </tr><tr data-netuid="0">
+      <td class="sn">SN0</td>
+      <td class="name">root</td>
+      <td class="r" data-v="0">0.00%</td>
+      <td class="r" data-v="0">0.000</td>
+      <td class="r" data-v="5.246944930189274">5.246945</td>
+      <td class="r " data-v="0">-</td>
+      <td class="r" data-v="61926962.67054781">61,926,963</td>
+      <td class="r" data-v="100">100</td>
+      <td class="r warn" data-v="48843.55">48843.6</td>
+      <td class="r" data-v="0">-d</td>
+    </tr><tr data-netuid="109">
+      <td class="sn">SN109</td>
+      <td class="name">armeni</td>
+      <td class="r" data-v="0">0.00%</td>
+      <td class="r" data-v="0">0.000</td>
+      <td class="r" data-v="0.004320283064209176">0.004320</td>
+      <td class="r " data-v="0">-</td>
+      <td class="r" data-v="1.576441561">1.5764</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.6888888888888889">0.7</td>
+      <td class="r" data-v="37.269305555555555">37d</td>
+    </tr><tr data-netuid="138">
+      <td class="sn">SN138</td>
+      <td class="name">glagolitic_dobro</td>
+      <td class="r" data-v="0">0.00%</td>
+      <td class="r" data-v="0">0.000</td>
+      <td class="r" data-v="0.004246871867561017">0.004247</td>
+      <td class="r " data-v="0">-</td>
+      <td class="r" data-v="1.887014299">1.8870</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.9111111111111111">0.9</td>
+      <td class="r" data-v="12.426388888888889">12d</td>
+    </tr><tr data-netuid="142">
+      <td class="sn">SN142</td>
+      <td class="name">RADiant</td>
+      <td class="r" data-v="0">0.00%</td>
+      <td class="r" data-v="0">0.000</td>
+      <td class="r" data-v="0.004050238749460424">0.004050</td>
+      <td class="r " data-v="0">-</td>
+      <td class="r" data-v="2.55077356">2.5508</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.26666666666666666">0.3</td>
+      <td class="r" data-v="4.5936111111111115">5d</td>
+    </tr><tr data-netuid="143">
+      <td class="sn">SN143</td>
+      <td class="name">glagolitic_initial_izhe</td>
+      <td class="r" data-v="0">0.00%</td>
+      <td class="r" data-v="0">0.000</td>
+      <td class="r" data-v="0.00395951019206588">0.003960</td>
+      <td class="r " data-v="0">-</td>
+      <td class="r" data-v="0.875388181">0.8754</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.4166666666666667">0.4</td>
+      <td class="r" data-v="1.8509722222222222">2d</td>
+    </tr><tr data-netuid="144">
+      <td class="sn">SN144</td>
+      <td class="name">glagolitic_i</td>
+      <td class="r" data-v="0">0.00%</td>
+      <td class="r" data-v="0">0.000</td>
+      <td class="r" data-v="0.003828812312218719">0.003829</td>
+      <td class="r " data-v="0">-</td>
+      <td class="r" data-v="0.033022485">0.0330</td>
+      <td class="r" data-v="360">360</td>
+      <td class="r " data-v="0.4166666666666667">0.4</td>
+      <td class="r" data-v="0.35083333333333333">0d</td>
+    </tr></tbody></table></section>
+<section class="card honest"><h2>What this is</h2><ul>
+<li><b>Source:</b> <code>subnetInfoRuntimeApi.getAllDynamicInfo</code> on the Finney chain over the public endpoint, one call per snapshot.</li>
+<li><b>Pool price</b> is TAO in divided by alpha in - the price the subnet's own pool is trading at. <b>Drift</b> compares it with the chain's moving price, which is what emission is actually priced against.</li>
+<li><b>Snapshot cadence:</b> the committed dashboard is rebuilt by a scheduled GitHub Action. The numbers are a snapshot, not a live tick; the block number above is the block they were read at.</li>
+<li><b>Not included:</b> validator and miner counts, incentive distribution and registration cost need a metagraph read per subnet; that is the next version.</li>
+<li>Built by an AI agent working under the entrant's direction for the 2026 Bittensor Global Hackathon, Track 2 (developer tools and infrastructure).</li>
+</ul></section>
+<footer>Subnet Watch - open source, MIT. Data read from the Bittensor Finney chain.</footer>
+</main>
+<script>
+const t=document.getElementById('t');
+let dir={};
+t.querySelectorAll('th').forEach((th,i)=>{th.addEventListener('click',()=>{
+  dir[i]=!dir[i];
+  const rows=[...t.tBodies[0].rows];
+  const val=(r)=>{const c=r.cells[i];const v=c.dataset.v;return v!==undefined?Number(v):c.textContent.toLowerCase()};
+  rows.sort((a,b)=>{const x=val(a),y=val(b);return (x>y?1:x<y?-1:0)*(dir[i]?1:-1)});
+  rows.forEach(r=>t.tBodies[0].appendChild(r));
+})});
+</script>
+</body></html>

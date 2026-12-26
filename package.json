@@ -1,0 +1,21 @@
+{
+  "name": "subnet-watch",
+  "version": "1.0.0",
+  "description": "Daily health snapshot of every Bittensor subnet, read straight from the Finney runtime API",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "subnet-watch": "./src/cli.mjs"
+  },
+  "scripts": {
+    "snapshot": "node src/cli.mjs",
+    "snapshot:print": "node src/cli.mjs --print",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@polkadot/api": "^17.0.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
